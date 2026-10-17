@@ -139,10 +139,10 @@ func (h *Harness) GetTestSuiteExecution(ctx context.Context, ref string) model.T
 	return get[model.TestSuiteExecution](ctx, h, ref, "testsuiteexecution")
 }
 
-func (h *Harness) RunTest(ctx context.Context, testRef, envRef string) string {
+func (h *Harness) RunTest(ctx context.Context, testRef, envRef string, args ...string) string {
 	h.t.Helper()
 
-	return run(ctx, h, "test", testRef, envRef)
+	return run(ctx, h, "test", testRef, envRef, args...)
 }
 
 func (h *Harness) RunTestSuite(ctx context.Context, tsRef, envRef string) string {
@@ -282,15 +282,15 @@ func get[T any](ctx context.Context, h *Harness, ref, kind string) T {
 	return result
 }
 
-func run(ctx context.Context, h *Harness, kind, testRef, envRef string) string {
+func run(ctx context.Context, h *Harness, kind, testRef, envRef string, args ...string) string {
 	h.t.Helper()
+
+	runArgs := []string{"run", kind, testRef, envRef}
+	runArgs = append(runArgs, args...)
 
 	stdout, stderr, err := h.RunCommand(
 		ctx,
-		"run",
-		kind,
-		testRef,
-		envRef,
+		runArgs...,
 	)
 	if err != nil {
 		h.t.Fatalf("Unexpected RunCommand error: %v, stderr: %s", err, stderr)

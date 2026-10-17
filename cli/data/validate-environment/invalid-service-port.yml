@@ -7,5 +7,5 @@ spec:
     - id: service
       kind: http
       mode: real
-      address: not-an-address
+      e2engine_port: not-a-port
       target: 127.0.0.1:9001

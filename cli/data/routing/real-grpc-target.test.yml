@@ -1,0 +1,28 @@
+kind: Test
+version: 1.0.0
+name: real-grpc-target
+description: real-grpc-target service is called
+
+spec:
+  request:
+    grpc:
+      target: gateway-host:8083
+      service: ok.v1.OKService
+      method: OK
+
+  expect:
+    grpc:
+      status: OK
+      metadata:
+        "content-type":
+          - "application/grpc"
+    calls:
+      - service_id: gateway
+        count: 1
+        grpc:
+          service: ok.v1.OKService
+          method: OK
+          metadata:
+            "content-type":
+              - "application/grpc"
+          response_status: OK

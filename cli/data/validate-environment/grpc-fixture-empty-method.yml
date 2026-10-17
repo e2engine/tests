@@ -7,7 +7,7 @@ spec:
     - id: service
       kind: grpc
       mode: mocked
-      address: 127.0.0.1:8081
+      e2engine_port: 8081
       proto:
         internal:
           package: test
