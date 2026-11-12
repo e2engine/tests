@@ -3,7 +3,7 @@ module github.com/e2engine/tests
 go 1.27
 
 require (
-	github.com/e2engine/core v0.2.1
+	github.com/e2engine/core v0.3.0
 	github.com/e2engine/instrumentation-go/grpc v0.1.1
 	github.com/e2engine/instrumentation-go/http v0.1.1
 	google.golang.org/grpc v1.84.0
@@ -21,5 +21,3 @@ require (
 	golang.org/x/text v0.43.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261012220534-4341edf3f941 // indirect
 )
-
-replace github.com/e2engine/core => ../core

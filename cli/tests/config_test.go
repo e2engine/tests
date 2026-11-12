@@ -57,7 +57,7 @@ func TestConfig(t *testing.T) {
 			name: "socket transport kind with address",
 			env: map[string]string{
 				"E2ENGINE_TRANSPORT_KIND":    "socket",
-				"E2ENGINE_TRANSPORT_ADDRESS": "localhost:1234",
+				"E2ENGINE_TRANSPORT_ADDRESS": "127.0.0.1:1234",
 			},
 			expectedStdout: "[]",
 		},
@@ -84,8 +84,7 @@ func TestConfig(t *testing.T) {
 				"cause: cannot load config, " +
 				"cause: cannot initialize configuration object, " +
 				"cause: - Field \"Transport.Address\": rule \"networkaddress\": " +
-				"invalid spec, validation: network address must be in host:port form, " +
-				"cause: address invalid_address: missing port in address",
+				"network address must be in host:port form",
 		},
 		{
 			name: "workers pool size",

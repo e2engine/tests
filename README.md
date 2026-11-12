@@ -23,6 +23,7 @@ The CLI, Docker images, and helper service binaries required by the tests are bu
 | Real-to-mocked dependencies | Real HTTP/gRPC services calling mocked dependencies with captured calls |
 | Call expectations | Required calls, expected call counts, unmatched call parameters, and missing expected dependencies |
 | Execution results | Passed, failed, and error terminal states with persisted execution summaries |
+| Telemetry | CLI opt-out, installation registration and reuse, authenticated events, outcome mapping, and best-effort failures against a standalone HTTP mock |
 | Runner lifecycle | Direct execution waits for completion; socket executions run asynchronously and sequentially |
 | Docker | CLI execution in containers, mounted configuration and persistent data, mocked HTTP/gRPC execution, and communication with real services over a Docker network |
 
@@ -33,7 +34,7 @@ The E2E suite focuses on behavior across component boundaries. Exhaustive field-
 ```text
 cli/          CLI E2E tests, harness, test data, and generated CLI binary
 docker/       Docker E2E tests, harness, configuration, and test data
-services/     Helper HTTP/gRPC services, generated service binaries, and reusable service Dockerfile
+services/     Helper HTTP/gRPC services, the telemetry HTTP mock, generated service binaries, and the reusable service Dockerfile
 util/         Shared E2E comparison and test utilities
 ```
 

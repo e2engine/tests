@@ -1,0 +1,15 @@
+kind: Environment
+version: 1.0.0
+name: http-with-grpc-metadata
+
+spec:
+  services:
+    - id: service
+      kind: http
+      mode: real
+      e2engine_port: 8080
+      target: http://127.0.0.1:9001
+      request_defaults:
+        metadata:
+          authorization:
+            - token

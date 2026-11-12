@@ -1,0 +1,12 @@
+kind: TestSuite
+version: 1.0.0
+name: same-value-across-selectors
+
+spec:
+  selectors:
+    ids:
+      - 7398ab887149ec5aa583c564a659a0b0a933ef27bacb675b081a2a752d8a3896
+    names:
+      - 7398ab887149ec5aa583c564a659a0b0a933ef27bacb675b081a2a752d8a3896
+    tags:
+      - 7398ab887149ec5aa583c564a659a0b0a933ef27bacb675b081a2a752d8a3896

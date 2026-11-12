@@ -1,0 +1,11 @@
+kind: Environment
+version: 1.0.0
+name: http-target-with-userinfo
+
+spec:
+  services:
+    - id: service
+      kind: http
+      mode: real
+      e2engine_port: 8080
+      target: http://user:password@127.0.0.1:9001

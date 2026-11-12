@@ -1,0 +1,15 @@
+kind: Environment
+version: 1.0.0
+name: grpc-target-invalid-address
+
+spec:
+  services:
+    - id: service
+      kind: grpc
+      mode: real
+      e2engine_port: 8080
+      target: invalid-address
+      proto:
+        external:
+          file: service.proto
+          service: example.Service

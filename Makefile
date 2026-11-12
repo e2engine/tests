@@ -24,6 +24,8 @@ endif
 
 CLI_BIN_NAME := e2engine-$(GOOS)-$(GOARCH)$(shell [ "$(GOOS)" = windows ] && echo .exe)
 CLI_BIN   := $(ROOT_PATH)cli/bin/cli
+CLI_VERSION ?= v0.0.0-e2e
+CLI_TELEMETRY_BASE_URL ?= http://127.0.0.1:39091
 
 .PHONY: build-cli
 build-cli:
@@ -38,7 +40,7 @@ build-cli:
 	cd $(CLI_SRC); \
 	mkdir -p $(dir $(CLI_BIN)); \
 	echo "Building $(CLI_BIN_NAME) binary..."; \
-	$(MAKE) build-cli; \
+	$(MAKE) build-cli VERSION=$(CLI_VERSION) TELEMETRY_BASE_URL=$(CLI_TELEMETRY_BASE_URL); \
 	cp bin/$(CLI_BIN_NAME) $(CLI_BIN)
 	@echo "$(CLI_BIN) built successfully"
 
@@ -80,6 +82,12 @@ build-ok-grpc-service:
 	@echo "Building ok gRPC service..."
 	@go build -o $(SERVICES_BIN_PATH)/ok-grpc ./services/ok-grpc
 	@echo "Ok gRPC service built successfully at $(SERVICES_BIN_PATH)/ok-grpc"
+
+.PHONY: build-telemetry-http-service
+build-telemetry-http-service:
+	@echo "Building telemetry HTTP service..."
+	@go build -o $(SERVICES_BIN_PATH)/telemetry-http ./services/telemetry-http
+	@echo "Telemetry HTTP service built successfully at $(SERVICES_BIN_PATH)/telemetry-http"
 
 .PHONY:  protoc-ok-service
 protoc-ok-service:
@@ -143,6 +151,7 @@ build: build-cli \
 	build-gateway-grpc-method-service \
 	build-ok-http-service \
 	build-ok-grpc-service \
+	build-telemetry-http-service \
 	build-image \
 	build-ok-http-image
 	@echo "All test binaries and images built successfully."
@@ -158,9 +167,10 @@ test-cli: build-cli \
 	build-gateway-grpc-message-service \
 	build-gateway-grpc-method-service \
 	build-ok-http-service \
-	build-ok-grpc-service
+	build-ok-grpc-service \
+	build-telemetry-http-service
 	@echo "Running CLI tests..."
-	@go test ./cli/... -count=1
+	@E2ENGINE_TELEMETRY_DISABLED=1 go test ./cli/... -count=1
 
 .PHONY: test-docker
 test-docker: build-image \

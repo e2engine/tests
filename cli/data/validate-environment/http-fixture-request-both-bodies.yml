@@ -1,0 +1,24 @@
+kind: Environment
+version: 1.0.0
+name: http-fixture-request-both-bodies
+
+spec:
+  services:
+    - id: service
+      kind: http
+      mode: mocked
+      e2engine_port: 8080
+      fixtures:
+        - when:
+            http:
+              method: POST
+              path: /test
+              body:
+                operator: equals
+                value: hello
+              body_json:
+                operator: equals
+                value: '{"message":"hello"}'
+          then:
+            http:
+              status_code: 200

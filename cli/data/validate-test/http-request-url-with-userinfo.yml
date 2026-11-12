@@ -1,0 +1,13 @@
+kind: Test
+version: 1.0.0
+name: http-request-url-with-userinfo
+
+spec:
+  request:
+    http:
+      method: GET
+      url: http://user:password@127.0.0.1:8080/test
+
+  expect:
+    http:
+      status_code: 200

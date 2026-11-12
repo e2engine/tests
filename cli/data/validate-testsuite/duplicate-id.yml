@@ -5,5 +5,5 @@ name: duplicate-id
 spec:
   selectors:
     ids:
-      - id
-      - id
+      - 7398ab887149ec5aa583c564a659a0b0a933ef27bacb675b081a2a752d8a3896
+      - 7398ab887149ec5aa583c564a659a0b0a933ef27bacb675b081a2a752d8a3896
