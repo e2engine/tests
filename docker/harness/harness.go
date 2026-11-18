@@ -3,6 +3,7 @@ package harness
 import (
 	"bytes"
 	"context"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -14,21 +15,42 @@ import (
 )
 
 type Harness struct {
-	t          *testing.T
-	configPath string
-	dataDir    string
-	dataVolume string
-	network    string
+	t                *testing.T
+	configPath       string
+	dataDir          string
+	dataVolume       string
+	network          string
+	telemetryEnabled bool
 }
 
-func New(t *testing.T, configPath, network string) *Harness {
+// Option configures a test harness.
+type Option func(*Harness)
+
+// WithTelemetryEnabled allows the container to initialize and send telemetry.
+func WithTelemetryEnabled() Option {
+	return func(h *Harness) {
+		h.telemetryEnabled = true
+	}
+}
+
+func New(t *testing.T, configPath, network string, options ...Option) *Harness {
 	t.Helper()
 
 	if configPath == "" {
 		configPath = "../config/empty-config.yml"
 	}
+	configData, err := os.ReadFile(configPath)
+	if err != nil {
+		t.Fatalf("read Docker config fixture %q: %v", configPath, err)
+	}
+	privateConfigPath := filepath.Join(t.TempDir(), filepath.Base(configPath))
+	// #nosec G703 -- the destination is under t.TempDir and uses filepath.Base.
+	if errWrite := os.WriteFile(privateConfigPath, configData, 0o600); errWrite != nil {
+		t.Fatalf("create private Docker config fixture: %v", errWrite)
+	}
+	configPath = privateConfigPath
 
-	configPath, err := filepath.Abs(configPath)
+	configPath, err = filepath.Abs(configPath)
 	if err != nil {
 		t.Fatalf("Failed to resolve config path %q: %v", configPath, err)
 	}
@@ -121,13 +143,17 @@ func New(t *testing.T, configPath, network string) *Harness {
 		}
 	})
 
-	return &Harness{
+	h := &Harness{
 		t:          t,
 		configPath: configPath,
 		dataDir:    dataDir,
 		dataVolume: dataVolume,
 		network:    network,
 	}
+	for _, option := range options {
+		option(h)
+	}
+	return h
 }
 
 func (h *Harness) RunCommand(
@@ -135,7 +161,20 @@ func (h *Harness) RunCommand(
 	commandArgs ...string,
 ) (stdout, stderr string, err error) {
 	h.t.Helper()
+	cmd := exec.CommandContext(ctx, "docker", h.commandArgs(commandArgs...)...)
 
+	var stdoutBuf bytes.Buffer
+	var stderrBuf bytes.Buffer
+
+	cmd.Stdout = &stdoutBuf
+	cmd.Stderr = &stderrBuf
+
+	err = cmd.Run()
+
+	return stdoutBuf.String(), stderrBuf.String(), err
+}
+
+func (h *Harness) commandArgs(commandArgs ...string) []string {
 	containerConfigDir := "/config"
 	containerConfigPath := containerConfigDir + "/" + filepath.Base(h.configPath)
 
@@ -147,24 +186,17 @@ func (h *Harness) RunCommand(
 		"-v", h.dataDir + ":/data",
 		"-v", h.dataVolume + ":/testdata",
 		"-e", "E2ENGINE_CONFIG_PATH=" + containerConfigPath,
-		"-e", "E2ENGINE_DATA_DIR=/testdata",
+		"-e", "E2ENGINE_DATA_DIR=/testdata/e2engine",
 		"-e", "E2ENGINE_RUNNER_WORKER_REPORTER_DUMP_PAYLOAD=true",
 	}
-
-	args = append(args, "e2engine:local")
+	disabled := "1"
+	if h.telemetryEnabled {
+		disabled = "0"
+		args = append(args, "-e", "XDG_CONFIG_HOME=/testdata/config")
+	}
+	args = append(args, "-e", "E2ENGINE_TELEMETRY_DISABLED="+disabled, "e2engine:local")
 	args = append(args, commandArgs...)
-
-	cmd := exec.CommandContext(ctx, "docker", args...)
-
-	var stdoutBuf bytes.Buffer
-	var stderrBuf bytes.Buffer
-
-	cmd.Stdout = &stdoutBuf
-	cmd.Stderr = &stderrBuf
-
-	err = cmd.Run()
-
-	return stdoutBuf.String(), stderrBuf.String(), err
+	return args
 }
 
 func (h *Harness) ListEnvironments(ctx context.Context) []model.Environment {

@@ -24,60 +24,60 @@ func TestValidateTestSuite(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "no-selectors",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: testsuite, " +
+			name:   "no-selectors",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: testsuite, " +
 				"fields: Spec.Selectors.IDs, Spec.Selectors.Names, Spec.Selectors.Tags, " +
 				"validation: test selectors spec must contain at least one of ids, names, or tags",
 			expectError: true,
 		},
 		{
-			name:        "empty-id",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: testsuite, " +
+			name:   "empty-id",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: testsuite, " +
 				"fields: Spec.Selectors.IDs[0], " +
 				"validation: value must contain exactly 64 lowercase alphanumeric characters",
 			expectError: true,
 		},
 		{
-			name:        "id-too-long",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: testsuite, " +
+			name:   "id-too-long",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: testsuite, " +
 				"fields: Spec.Selectors.IDs[0], " +
 				"validation: value must contain exactly 64 lowercase alphanumeric characters",
 			expectError: true,
 		},
 		{
-			name:        "empty-name",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: testsuite, " +
+			name:   "empty-name",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: testsuite, " +
 				"fields: Spec.Selectors.Names[0], " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "name-too-long",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: testsuite, " +
+			name:   "name-too-long",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: testsuite, " +
 				"fields: Spec.Selectors.Names[0], " +
 				"validation: rule constraint violated, " +
 				"rule.name: max, rule.param.name: length, rule.param.value: 200",
 			expectError: true,
 		},
 		{
-			name:        "empty-tag",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: testsuite, " +
+			name:   "empty-tag",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: testsuite, " +
 				"fields: Spec.Selectors.Tags[0], " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "tag-too-long",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: testsuite, " +
+			name:   "tag-too-long",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: testsuite, " +
 				"fields: Spec.Selectors.Tags[0], " +
 				"validation: rule constraint violated, " +
 				"rule.name: max, rule.param.name: length, rule.param.value: 200",

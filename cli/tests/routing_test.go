@@ -15,15 +15,15 @@ func TestRouting(t *testing.T) {
 	dataDir := "../data/routing"
 
 	tests := []struct {
-		name        string
-		specName	string
-		services    []string
-		env                 map[string]string
-		checkParams func(id string) *checkTestExecutionParams
+		name            string
+		specName        string
+		services        []string
+		env             map[string]string
+		checkParams     func(id string) *checkTestExecutionParams
 		listenInterface string
 	}{
 		{
-			name: "real-http-target",
+			name:     "real-http-target",
 			specName: "real-http-target",
 			services: []string{
 				"ok-http",
@@ -37,7 +37,7 @@ func TestRouting(t *testing.T) {
 			},
 		},
 		{
-			name: "real-grpc-target",
+			name:     "real-grpc-target",
 			specName: "real-grpc-target",
 			services: []string{
 				"ok-grpc",
@@ -51,7 +51,7 @@ func TestRouting(t *testing.T) {
 			},
 		},
 		{
-			name: "real-http-target-socket",
+			name:     "real-http-target-socket",
 			specName: "real-http-target",
 			services: []string{
 				"ok-http",
@@ -69,7 +69,7 @@ func TestRouting(t *testing.T) {
 			},
 		},
 		{
-			name: "real-grpc-target-socket",
+			name:     "real-grpc-target-socket",
 			specName: "real-grpc-target",
 			services: []string{
 				"ok-grpc",
@@ -225,7 +225,6 @@ func TestRouting(t *testing.T) {
 		})
 	}
 }
-
 
 func TestRouting_InvalidListenInterface(t *testing.T) {
 	dataDir := "../data/routing"

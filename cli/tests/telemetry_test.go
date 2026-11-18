@@ -55,7 +55,7 @@ type telemetryTest struct {
 	installationPath string
 }
 
-func setupTelemetryTest(t *testing.T, serviceArgs ...string) *telemetryTest {
+func setupTelemetryTest(t *testing.T, telemetryEnabled bool, serviceArgs ...string) *telemetryTest {
 	t.Helper()
 
 	ctx, cancel := context.WithTimeout(context.Background(), defaultTestTimeout)
@@ -66,18 +66,18 @@ func setupTelemetryTest(t *testing.T, serviceArgs ...string) *telemetryTest {
 	t.Setenv("HOME", profileDir)
 	t.Setenv("XDG_CONFIG_HOME", configDir)
 	t.Setenv("APPDATA", configDir)
-	t.Setenv("E2ENGINE_TELEMETRY_DISABLED", "0")
 
 	resolvedConfigDir, err := os.UserConfigDir()
 	if err != nil {
 		t.Fatalf("Resolve user configuration directory: %v", err)
 	}
 	installationDir := filepath.Join(resolvedConfigDir, "e2engine")
-	if err := os.MkdirAll(installationDir, 0o700); err != nil {
-		t.Fatalf("Create private E2Engine configuration directory: %v", err)
+	if _, err := os.Lstat(installationDir); !os.IsNotExist(err) {
+		t.Fatalf("E2Engine configuration directory is not absent before CLI startup: %v", err)
 	}
-	if err := os.Chmod(installationDir, 0o700); err != nil {
-		t.Fatalf("Secure E2Engine configuration directory: %v", err)
+	configPath := filepath.Join(profileDir, "empty-config.yml")
+	if err := os.WriteFile(configPath, nil, 0o600); err != nil {
+		t.Fatalf("Create private empty CLI config: %v", err)
 	}
 
 	recordsPath := filepath.Join(t.TempDir(), "telemetry-requests.jsonl")
@@ -86,7 +86,11 @@ func setupTelemetryTest(t *testing.T, serviceArgs ...string) *telemetryTest {
 	serviceCtx, serviceCancel := context.WithCancel(context.Background())
 	t.Cleanup(serviceCancel)
 
-	h := harness.New(t, "../bin/cli", "", filepath.Join(t.TempDir(), "data"))
+	var options []harness.Option
+	if telemetryEnabled {
+		options = append(options, harness.WithTelemetryEnabled())
+	}
+	h := harness.New(t, "../bin/cli", configPath, filepath.Join(t.TempDir(), "data"), options...)
 	process := h.StartService(serviceCtx, "telemetry-http", args...)
 	t.Cleanup(func() {
 		process.Stop(t)
@@ -131,7 +135,7 @@ func decodeEventRequest(t *testing.T, record harness.TelemetryRequestRecord) tel
 }
 
 func TestTelemetryRegistrationSubmissionAndReuse(t *testing.T) {
-	test := setupTelemetryTest(t)
+	test := setupTelemetryTest(t, true)
 
 	test.runSuccess(t, "get", "environments", "-o", "yaml")
 	test.runSuccess(t, "get", "environments", "-o", "yaml")
@@ -163,6 +167,14 @@ func TestTelemetryRegistrationSubmissionAndReuse(t *testing.T) {
 		t.Fatalf("Installation file = %#v", installation)
 	}
 	if runtime.GOOS != "windows" {
+		dirInfo, err := os.Stat(filepath.Dir(test.installationPath))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if dirInfo.Mode().Perm() != 0o700 {
+			t.Fatalf("E2Engine configuration directory permissions = %o, want 700", dirInfo.Mode().Perm())
+		}
+
 		info, err := os.Stat(test.installationPath)
 		if err != nil {
 			t.Fatal(err)
@@ -206,7 +218,7 @@ func TestTelemetryRegistrationSubmissionAndReuse(t *testing.T) {
 }
 
 func TestTelemetryErrorEvent(t *testing.T) {
-	test := setupTelemetryTest(t)
+	test := setupTelemetryTest(t, true)
 
 	stdout, stderr, err := test.h.RunCommand(test.ctx, "get", "environment", "missing-environment")
 	if err == nil {
@@ -228,8 +240,7 @@ func TestTelemetryErrorEvent(t *testing.T) {
 }
 
 func TestTelemetryDisabled(t *testing.T) {
-	test := setupTelemetryTest(t)
-	t.Setenv("E2ENGINE_TELEMETRY_DISABLED", "1")
+	test := setupTelemetryTest(t, false)
 
 	test.runSuccess(t, "get", "environments", "-o", "yaml")
 
@@ -242,7 +253,7 @@ func TestTelemetryDisabled(t *testing.T) {
 }
 
 func TestTelemetryRegistrationFailureIsBestEffort(t *testing.T) {
-	test := setupTelemetryTest(t, "-registration-status", "500")
+	test := setupTelemetryTest(t, true, "-registration-status", "500")
 
 	test.runSuccess(t, "get", "environments", "-o", "yaml")
 
@@ -256,7 +267,7 @@ func TestTelemetryRegistrationFailureIsBestEffort(t *testing.T) {
 }
 
 func TestTelemetrySubmissionFailureIsBestEffortAndCredentialsAreReused(t *testing.T) {
-	test := setupTelemetryTest(t, "-events-status", "500")
+	test := setupTelemetryTest(t, true, "-events-status", "500")
 
 	test.runSuccess(t, "get", "environments", "-o", "yaml")
 	test.runSuccess(t, "get", "environments", "-o", "yaml")
@@ -274,7 +285,7 @@ func TestTelemetrySubmissionFailureIsBestEffortAndCredentialsAreReused(t *testin
 }
 
 func TestTelemetryUnsupportedCommandDoesNotInitialize(t *testing.T) {
-	test := setupTelemetryTest(t)
+	test := setupTelemetryTest(t, true)
 
 	test.runSuccess(t, "version")
 

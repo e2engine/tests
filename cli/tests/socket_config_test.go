@@ -57,4 +57,4 @@ func TestSocketConfig_Validate(t *testing.T) {
 			t.Fatal("expected non-nil receiver")
 		}
 	}
- */
+*/

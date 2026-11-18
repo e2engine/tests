@@ -25,43 +25,43 @@ func TestValidateEnvironment(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "invalid-resource-id",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-resource-id",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: ID, " +
 				"validation: value must contain exactly 64 lowercase alphanumeric characters",
 			expectError: true,
 		},
 		{
-			name:        "resource-name-too-short",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "resource-name-too-short",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Name, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 3",
 			expectError: true,
 		},
 		{
-			name:        "resource-name-too-long",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "resource-name-too-long",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Name, " +
 				"validation: rule constraint violated, " +
 				"rule.name: max, rule.param.name: length, rule.param.value: 200",
 			expectError: true,
 		},
 		{
-			name:        "invalid-resource-version",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-resource-version",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Version, " +
 				"validation: rule constraint violated, rule.name: semver",
 			expectError: true,
 		},
 		{
-			name:        "resource-description-too-short",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "resource-description-too-short",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Description, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 3",
@@ -92,60 +92,60 @@ func TestValidateEnvironment(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "service-id-too-short",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "service-id-too-short",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].ID, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 3",
 			expectError: true,
 		},
 		{
-			name:        "service-id-too-long",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "service-id-too-long",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].ID, " +
 				"validation: rule constraint violated, " +
 				"rule.name: max, rule.param.name: length, rule.param.value: 200",
 			expectError: true,
 		},
 		{
-			name:        "invalid-service-kind",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-service-kind",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Kind, " +
 				"validation: rule constraint violated, " +
 				"rule.name: oneof, rule.param.name: allowed, rule.param.value: http,grpc",
 			expectError: true,
 		},
 		{
-			name:        "invalid-service-mode",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-service-mode",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Mode, " +
 				"validation: rule constraint violated, " +
 				"rule.name: oneof, rule.param.name: allowed, rule.param.value: real,mocked",
 			expectError: true,
 		},
 		{
-			name:        "invalid-service-port",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-service-port",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"validation: line 10: cannot unmarshal !!str `not-a-port` into int",
 			expectError: true,
 		},
 		{
-			name:        "invalid-service-target",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-service-target",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Target, " +
 				"validation: target must be a valid HTTP URL",
 			expectError: true,
 		},
 		{
-			name:        "invalid-grpc-target",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-grpc-target",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto, " +
 				"validation: proto spec is required for GRPC service",
 			expectError: true,
@@ -159,70 +159,70 @@ func TestValidateEnvironment(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "http-with-proto",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "http-with-proto",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto, " +
 				"validation: proto spec is not allowed for HTTP service",
 			expectError: true,
 		},
 		{
-			name:        "grpc-without-proto",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-without-proto",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto, " +
 				"validation: proto spec is required for GRPC service",
 			expectError: true,
 		},
 		{
-			name:        "grpc-external-empty-service",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-external-empty-service",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto.External.Service, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-internal-empty-package",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-internal-empty-package",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto.Internal.Package, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-internal-empty-service",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-internal-empty-service",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto.Internal.Service, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-internal-empty-method-name",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-internal-empty-method-name",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto.Internal.Methods[0].Name, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-internal-empty-field-name",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-internal-empty-field-name",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto.Internal.Methods[0].Request.Fields[0].Name, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-internal-invalid-field-type",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-internal-invalid-field-type",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Proto.Internal.Methods[0].Request.Fields[0].Type, " +
 				"validation: rule constraint violated, " +
 				"rule.name: oneof, rule.param.name: allowed, " +
@@ -230,25 +230,25 @@ func TestValidateEnvironment(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "mocked-without-fixtures",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "mocked-without-fixtures",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Mode, Spec.Services[0].Fixtures, " +
 				"validation: mocked service must contain at least one fixture",
 			expectError: true,
 		},
 		{
-			name:        "mocked-with-target",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "mocked-with-target",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Mode, Spec.Services[0].Target, " +
 				"validation: target is not allowed for mocked service",
 			expectError: true,
 		},
 		{
-			name:        "real-http-without-target",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "real-http-without-target",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Target, " +
 				"validation: target is required for real service",
 			expectError: true,
@@ -310,9 +310,9 @@ func TestValidateEnvironment(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "http-fixture-invalid-method",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "http-fixture-invalid-method",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].When.HTTP.Method, " +
 				"validation: rule constraint violated, " +
 				"rule.name: oneof, rule.param.name: allowed, " +
@@ -320,44 +320,44 @@ func TestValidateEnvironment(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "http-fixture-empty-path",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "http-fixture-empty-path",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].When.HTTP.Path, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "http-fixture-status-too-low",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "http-fixture-status-too-low",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].Then.HTTP.StatusCode, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: value, rule.param.value: 100",
 			expectError: true,
 		},
 		{
-			name:        "http-fixture-status-too-high",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "http-fixture-status-too-high",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].Then.HTTP.StatusCode, " +
 				"validation: rule constraint violated, " +
 				"rule.name: min, rule.param.name: value, rule.param.value: 100",
 			expectError: true,
 		},
 		{
-			name:        "http-fixture-invalid-request-json",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "http-fixture-invalid-request-json",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].When.HTTP.BodyJSON, " +
 				"validation: value must contain valid JSON",
 			expectError: true,
 		},
 		{
-			name:        "http-fixture-invalid-response-json",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "http-fixture-invalid-response-json",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].Then.HTTP.BodyJSON, " +
 				"validation: value must contain valid JSON",
 			expectError: true,
@@ -411,17 +411,17 @@ func TestValidateEnvironment(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name:        "grpc-fixture-empty-method",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-fixture-empty-method",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].When.GRPC.Method, " +
 				"validation: rule constraint violated, rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-fixture-invalid-status",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "grpc-fixture-invalid-status",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: Spec.Services[0].Fixtures[0].Then.GRPC.Status, " +
 				"validation: rule constraint violated, " +
 				"rule.name: oneof, rule.param.name: allowed, " +
@@ -577,9 +577,9 @@ func TestValidateEnvironment_JSON(t *testing.T) {
 		expectError bool
 	}{
 		{
-			name:        "invalid-service-port",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: environment, " +
+			name:   "invalid-service-port",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: environment, " +
 				"fields: spec.services.0.e2engine_port, " +
 				"validation: json: cannot unmarshal string into " +
 				"Go struct field Environment.spec.services.0.e2engine_port of type int",
