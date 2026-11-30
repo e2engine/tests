@@ -110,6 +110,11 @@ lint: install-golangci-lint
 	@echo "Running linter..."
 	$(GOLANGCI_LINT) run
 
+.PHONY: vulncheck
+vulncheck: install-govulncheck
+	@echo "Checking for known vulnerabilities..."
+	$(GOVULNCHECK) ./...
+
 .PHONY: build
 build: build-gateway-http-path-service \
 	build-gateway-http-body-service \
@@ -123,7 +128,7 @@ build: build-gateway-http-path-service \
 	@echo "All test helper binaries and images built successfully."
 
 .PHONY: verify
-verify: lint test-cli-prebuilt test-docker-prebuilt test-mcp-prebuilt
+verify: lint vulncheck test-cli-prebuilt test-docker-prebuilt test-mcp-prebuilt
 	@echo "All verifications passed successfully."
 
 .PHONY: test-cli-prebuilt
