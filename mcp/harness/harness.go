@@ -56,6 +56,11 @@ func New(t *testing.T, options Options) *Harness {
 	if options.ProfileDir == "" {
 		options.ProfileDir = t.TempDir()
 	}
+	for _, dir := range []string{options.DataDir, options.ProfileDir} {
+		if err := os.Chmod(dir, 0o700); err != nil {
+			t.Fatalf("make MCP test directory private %q: %v", dir, err)
+		}
+	}
 	configPath := filepath.Join(options.ProfileDir, "mcp-config.yml")
 	if err := os.WriteFile(configPath, []byte("{}\n"), 0o600); err != nil {
 		t.Fatalf("create private MCP config: %v", err)

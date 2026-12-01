@@ -70,7 +70,7 @@ make test-mcp-prebuilt
 
 MCP builds with local module replacements need the corresponding sibling
 checkouts. The MCP suite uses a standalone telemetry HTTP mock and a temporary
-user profile; it does not contact AWS.
+user profile; it does not contact production service.
 
 Run all three suites and the linter after building the candidate artifacts:
 
