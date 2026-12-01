@@ -7,7 +7,7 @@ spec:
     - id: grpc-service
       kind: grpc
       mode: real
-      address: 127.0.0.1:8083
+      e2engine_port: 8083
 
       proto:
         internal:

@@ -3,7 +3,9 @@ package harness
 import (
 	"bytes"
 	"context"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,25 +15,51 @@ import (
 )
 
 type Harness struct {
-	t          *testing.T
-	cliPath    string
-	configPath string
-	dataDir    string
+	t                *testing.T
+	cliPath          string
+	configPath       string
+	dataDir          string
+	telemetryEnabled bool
 }
 
-func New(t *testing.T, cliPath, configPath, dataDir string) *Harness {
+// Option configures a test harness.
+type Option func(*Harness)
+
+// WithTelemetryEnabled allows the CLI process to initialize and send telemetry.
+func WithTelemetryEnabled() Option {
+	return func(h *Harness) {
+		h.telemetryEnabled = true
+	}
+}
+
+func New(t *testing.T, cliPath, configPath, dataDir string, options ...Option) *Harness {
+	t.Helper()
 	if configPath == "" {
 		configPath = "../config/empty-config.yml"
 	}
+	configData, err := os.ReadFile(configPath)
+	if err != nil {
+		t.Fatalf("read CLI config fixture %q: %v", configPath, err)
+	}
+	privateConfigPath := filepath.Join(t.TempDir(), filepath.Base(configPath))
+	// #nosec G703 -- the destination is under t.TempDir and uses filepath.Base.
+	if err := os.WriteFile(privateConfigPath, configData, 0o600); err != nil {
+		t.Fatalf("create private CLI config fixture: %v", err)
+	}
+	configPath = privateConfigPath
 
 	t.Setenv("E2ENGINE_CONFIG_PATH", configPath)
 
-	return &Harness{
+	h := &Harness{
 		t:          t,
 		cliPath:    cliPath,
 		configPath: configPath,
 		dataDir:    dataDir,
 	}
+	for _, option := range options {
+		option(h)
+	}
+	return h
 }
 
 func (h *Harness) RunCommand(
@@ -44,11 +72,17 @@ func (h *Harness) RunCommand(
 		h.t.Setenv("E2ENGINE_DATA_DIR", h.dataDir)
 	}
 
+	// #nosec G702 -- this test harness invokes a supplied binary directly without a shell.
 	cmd := exec.CommandContext(
 		ctx,
 		h.cliPath,
 		args...,
 	)
+	disabled := "1"
+	if h.telemetryEnabled {
+		disabled = "0"
+	}
+	cmd.Env = append(os.Environ(), "E2ENGINE_TELEMETRY_DISABLED="+disabled)
 
 	var stdoutBuf bytes.Buffer
 	var stderrBuf bytes.Buffer
@@ -139,10 +173,10 @@ func (h *Harness) GetTestSuiteExecution(ctx context.Context, ref string) model.T
 	return get[model.TestSuiteExecution](ctx, h, ref, "testsuiteexecution")
 }
 
-func (h *Harness) RunTest(ctx context.Context, testRef, envRef string) string {
+func (h *Harness) RunTest(ctx context.Context, testRef, envRef string, args ...string) string {
 	h.t.Helper()
 
-	return run(ctx, h, "test", testRef, envRef)
+	return run(ctx, h, "test", testRef, envRef, args...)
 }
 
 func (h *Harness) RunTestSuite(ctx context.Context, tsRef, envRef string) string {
@@ -282,15 +316,16 @@ func get[T any](ctx context.Context, h *Harness, ref, kind string) T {
 	return result
 }
 
-func run(ctx context.Context, h *Harness, kind, testRef, envRef string) string {
+func run(ctx context.Context, h *Harness, kind, testRef, envRef string, args ...string) string {
 	h.t.Helper()
+
+	runArgs := make([]string, 0, 4+len(args))
+	runArgs = append(runArgs, "run", kind, testRef, envRef)
+	runArgs = append(runArgs, args...)
 
 	stdout, stderr, err := h.RunCommand(
 		ctx,
-		"run",
-		kind,
-		testRef,
-		envRef,
+		runArgs...,
 	)
 	if err != nil {
 		h.t.Fatalf("Unexpected RunCommand error: %v, stderr: %s", err, stderr)

@@ -7,4 +7,4 @@ environment_name: socket-grpc-error
 test_id: ae619f9418f89041a5f6e0e952eae9fb9495e2c271b66739ffd6fae46f9ff30a
 test_name: socket-grpc-error
 summary:
-  error: "the specified path is inaccessible, file.path: ../services/ok-grpc/missing.proto, cause: stat ../services/ok-grpc/missing.proto: no such file or directory"
+  error: "the specified path is inaccessible, file.path: ../services/ok-grpc/missing.proto"

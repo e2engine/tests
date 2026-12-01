@@ -1,0 +1,25 @@
+kind: Test
+version: 1.0.0
+name: http-call-both-bodies
+
+spec:
+  request:
+    http:
+      method: GET
+      url: http://127.0.0.1:8080/test
+
+  expect:
+    http:
+      status_code: 200
+
+    calls:
+      - service_id: service
+        http:
+          method: POST
+          path: /payment
+          body:
+            operator: equals
+            value: hello
+          body_json:
+            operator: equals
+            value: '{"amount":100}'

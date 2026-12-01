@@ -1,0 +1,8 @@
+kind: TestSuite
+version: invalid
+name: invalid-resource-version
+
+spec:
+  selectors:
+    tags:
+      - smoke

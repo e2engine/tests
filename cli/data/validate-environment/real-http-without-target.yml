@@ -7,4 +7,4 @@ spec:
     - id: service
       kind: http
       mode: real
-      address: 127.0.0.1:8081
+      e2engine_port: 8081

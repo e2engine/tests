@@ -1,0 +1,19 @@
+kind: Environment
+version: 1.0.0
+name: grpc-with-http-headers
+
+spec:
+  services:
+    - id: service
+      kind: grpc
+      mode: real
+      e2engine_port: 8080
+      target: 127.0.0.1:9001
+      request_defaults:
+        headers:
+          X-Test:
+            - value
+      proto:
+        external:
+          file: service.proto
+          service: example.Service

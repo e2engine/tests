@@ -1,0 +1,11 @@
+kind: Environment
+version: 1.0.0
+name: service-port-too-high
+
+spec:
+  services:
+    - id: service
+      kind: http
+      mode: real
+      e2engine_port: 65536
+      target: http://127.0.0.1:9001

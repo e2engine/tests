@@ -82,6 +82,7 @@ var serviceAddresses = map[string]string{
 	"gateway-grpc-method":  defaultServiceAddress,
 	"ok-http":              defaultServiceAddress,
 	"ok-grpc":              defaultServiceAddress,
+	"telemetry-http":       "127.0.0.1:39091",
 }
 
 func (h *Harness) StartService(

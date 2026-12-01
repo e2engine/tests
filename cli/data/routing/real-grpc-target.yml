@@ -1,0 +1,35 @@
+id: f5497dfbbf8392b4828f5323c07e4b5cc8026790caca7b3065350413bebbd4e3
+started_at: 2026-08-19T15:16:47.974744Z
+finished_at: 2026-08-19T15:16:47.993394Z
+status: passed
+environment_id: 7398ab887149ec5aa583c564a659a0b0a933ef27bacb675b081a2a752d8a3896
+environment_name: real-grpc-target
+test_id: ae619f9418f89041a5f6e0e952eae9fb9495e2c271b66739ffd6fae46f9ff30a
+test_name: real-grpc-target
+summary:
+  request:
+    grpc:
+      target: 127.0.0.1:8083
+      service: ok.v1.OKService
+      method: OK
+      metadata:
+        "e2engine-test-execution-id":
+          - "c1079d334b1a17b4a5fa7588a90d045ed01ea241c53ab51afa0d8b8620837e7b"
+  response:
+    grpc:
+      status: OK
+      metadata:
+        "content-type":
+          - "application/grpc"
+      message:
+        <none>: null
+  calls:
+    - service_id: gateway
+      count: 1
+      grpc:
+        service: ok.v1.OKService
+        method: OK
+        response_status: OK
+        metadata:
+          "content-type":
+            - "application/grpc"

@@ -1,0 +1,11 @@
+kind: Environment
+version: 1.0.0
+name: invalid-service-address
+
+spec:
+  services:
+    - id: service
+      kind: http
+      mode: real
+      e2engine_port: not-a-port
+      target: 127.0.0.1:9001

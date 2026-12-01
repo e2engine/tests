@@ -107,30 +107,21 @@ func assertEqualServiceSpec(
 		)
 	}
 
-	if expected.Address != actual.Address {
+	if expected.E2EnginePort != actual.E2EnginePort {
 		t.Errorf(
-			"Expected %s %q, got %q",
-			prefix("Address"),
-			expected.Address,
-			actual.Address,
+			"Expected %s %d, got %d",
+			prefix("E2EnginePort"),
+			expected.E2EnginePort,
+			actual.E2EnginePort,
 		)
 	}
 
-	if expected.HTTPTarget != actual.HTTPTarget {
+	if expected.Target != actual.Target {
 		t.Errorf(
 			"Expected %s %q, got %q",
-			prefix("HTTPTarget"),
-			expected.HTTPTarget,
-			actual.HTTPTarget,
-		)
-	}
-
-	if expected.GRPCTarget != actual.GRPCTarget {
-		t.Errorf(
-			"Expected %s %q, got %q",
-			prefix("GRPCTarget"),
-			expected.GRPCTarget,
-			actual.GRPCTarget,
+			prefix("Target"),
+			expected.Target,
+			actual.Target,
 		)
 	}
 

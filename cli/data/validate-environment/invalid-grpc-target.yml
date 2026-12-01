@@ -7,5 +7,5 @@ spec:
     - id: service
       kind: grpc
       mode: real
-      address: 127.0.0.1:8081
-      grpc_target: invalid
+      e2engine_port: 8081
+      target: invalid

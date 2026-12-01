@@ -12,6 +12,8 @@ vendor/
 
 /cli/bin/*
 !/cli/bin/.gitkeep
+/mcp/bin/*
+!/mcp/bin/.gitkeep
 /services/bin/*
 !/services/bin/.gitkeep
 /services/docker-bin/*

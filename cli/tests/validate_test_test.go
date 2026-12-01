@@ -20,187 +20,268 @@ func TestValidateTest(t *testing.T) {
 			name:   "invalid-resource-kind",
 			stdout: "",
 			stderr: "invalid spec, spec.kind: test, " +
-				"validation: invalid resource kind",
+				"fields: Kind, " +
+				"validation: invalid kind",
 			expectError: true,
 		},
 		{
-			name:        "request-missing",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\nrequest must contain exactly one of http or grpc",
+			name:   "request-missing",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP, Spec.Request.GRPC, " +
+				"validation: request must contain exactly one of http or grpc",
 			expectError: true,
 		},
 		{
-			name:        "request-http-and-grpc",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\nrequest must contain exactly one of http or grpc",
+			name:   "request-http-and-grpc",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP, Spec.Request.GRPC, " +
+				"validation: request must contain exactly one of http or grpc",
 			expectError: true,
 		},
 		{
-			name:        "expect-missing",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\nexpect must contain exactly one of http or grpc",
+			name:   "expect-missing",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.HTTP, Spec.Expect.GRPC, " +
+				"validation: expect must contain exactly one of http or grpc",
 			expectError: true,
 		},
 		{
-			name:        "expect-http-and-grpc",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\nexpect must contain exactly one of http or grpc",
+			name:   "expect-http-and-grpc",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.HTTP, Spec.Expect.GRPC, " +
+				"validation: expect must contain exactly one of http or grpc",
 			expectError: true,
 		},
 		{
-			name:        "request-expect-protocol-mismatch",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\nrequest and expect protocols must match",
+			name:   "request-expect-protocol-mismatch",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP, Spec.Expect.HTTP, " +
+				"validation: request and expect protocols must match",
 			expectError: true,
 		},
 		{
-			name:        "empty-tag",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Tags[0]",
+			name:   "empty-tag",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Tags[0], " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "tag-too-long",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Tags[0]",
+			name:   "tag-too-long",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Tags[0], " +
+				"validation: rule constraint violated, " +
+				"rule.name: max, rule.param.name: length, rule.param.value: 200",
 			expectError: true,
 		},
 		{
-			name:        "http-request-invalid-method",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Request.HTTP.Method",
+			name:   "http-request-invalid-method",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.Method, " +
+				"validation: rule constraint violated, " +
+				"rule.name: oneof, rule.param.name: allowed, " +
+				"rule.param.value: GET,POST,PUT,DELETE,PATCH,OPTIONS,HEAD",
 			expectError: true,
 		},
 		{
-			name:        "http-request-empty-url",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Request.HTTP.URL",
+			name:   "http-request-empty-url",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.URL, " +
+				"validation: target must be a valid HTTP URL",
 			expectError: true,
 		},
 		{
-			name:        "http-request-invalid-url",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\ninvalid HTTP request URL, cause: parse \"http://[::1\": missing ']' in host",
+			name:   "http-request-invalid-url",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.URL, " +
+				"validation: target must be a valid HTTP URL",
 			expectError: true,
 		},
 		{
-			name:        "http-request-invalid-scheme",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\nHTTP request URL scheme must be http or https",
+			name:   "http-request-invalid-scheme",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.URL, " +
+				"validation: target URL scheme must be http or https",
 			expectError: true,
 		},
 		{
-			name:        "http-request-no-host",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\nHTTP request URL must contain a host",
+			name:   "http-request-no-host",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.URL, " +
+				"validation: target URL host must not be empty",
 			expectError: true,
 		},
 		{
-			name:        "http-request-invalid-json",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Request.HTTP.BodyJSON",
+			name:   "http-request-invalid-json",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.BodyJSON, " +
+				"validation: value must contain valid JSON",
 			expectError: true,
 		},
 		{
-			name:        "http-expect-status-too-low",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.HTTP.StatusCode",
+			name:   "http-expect-status-too-low",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.HTTP.StatusCode, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: value, rule.param.value: 100",
 			expectError: true,
 		},
 		{
-			name:        "http-expect-status-too-high",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.HTTP.StatusCode",
+			name:   "http-expect-status-too-high",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.HTTP.StatusCode, " +
+				"validation: rule constraint violated, " +
+				"rule.name: max, rule.param.name: value, rule.param.value: 599",
 			expectError: true,
 		},
 		{
-			name:        "http-expect-invalid-json",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.HTTP.BodyJSON",
+			name:   "http-expect-invalid-json",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.HTTP.BodyJSON, " +
+				"validation: value must contain valid JSON",
 			expectError: true,
 		},
 		{
-			name:        "grpc-request-invalid-target",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Request.GRPC.Target",
+			name:   "grpc-request-invalid-target",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.GRPC.Target, " +
+				"validation: network address must be in host:port form",
 			expectError: true,
 		},
 		{
-			name:        "grpc-request-empty-service",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Request.GRPC.Service",
+			name:   "grpc-request-empty-service",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.GRPC.Service, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-request-empty-method",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Request.GRPC.Method",
+			name:   "grpc-request-empty-method",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.GRPC.Method, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "grpc-expect-empty-status",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.GRPC.Status",
+			name:   "grpc-expect-empty-status",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.GRPC.Status, " +
+				"validation: rule constraint violated, " +
+				"rule.name: oneof, rule.param.name: allowed, " +
+				"rule.param.value: OK,Canceled,Unknown,InvalidArgument,DeadlineExceeded,NotFound," +
+				"AlreadyExists,PermissionDenied,ResourceExhausted,FailedPrecondition,Aborted," +
+				"OutOfRange,Unimplemented,Internal,Unavailable,DataLoss,Unauthenticated",
 			expectError: true,
 		},
 		{
-			name:        "call-no-protocol",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\ncall expectation must contain exactly one of http or grpc",
+			name:   "call-no-protocol",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0], " +
+				"validation: call expectation must contain exactly one of http or grpc",
 			expectError: true,
 		},
 		{
-			name:        "call-http-and-grpc",
-			stdout:      "",
-			stderr:      "invalid spec, spec.kind: test\ncall expectation must contain exactly one of http or grpc",
+			name:   "call-http-and-grpc",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0], " +
+				"validation: call expectation must contain exactly one of http or grpc",
 			expectError: true,
 		},
 		{
-			name:        "call-service-id-too-short",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].ServiceID",
+			name:   "call-service-id-too-short",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].ServiceID, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: length, rule.param.value: 3",
 			expectError: true,
 		},
 		{
-			name:        "call-service-id-too-long",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].ServiceID",
+			name:   "call-service-id-too-long",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].ServiceID, " +
+				"validation: rule constraint violated, " +
+				"rule.name: max, rule.param.name: length, rule.param.value: 200",
 			expectError: true,
 		},
 		{
-			name:        "call-negative-count",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].Count",
+			name:   "call-negative-count",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].Count, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: value, rule.param.value: 0",
 			expectError: true,
 		},
 		{
-			name:        "call-http-invalid-method",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].HTTP.Method",
+			name:   "call-http-invalid-method",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].HTTP.Method, " +
+				"validation: rule constraint violated, " +
+				"rule.name: oneof, rule.param.name: allowed, " +
+				"rule.param.value: GET,POST,PUT,DELETE,PATCH,OPTIONS,HEAD",
 			expectError: true,
 		},
 		{
-			name:        "call-http-empty-path",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].HTTP.Path",
+			name:   "call-http-empty-path",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].HTTP.Path, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "call-http-invalid-json",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].HTTP.BodyJSON",
+			name:   "call-http-invalid-json",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].HTTP.BodyJSON, " +
+				"validation: value must contain valid JSON",
 			expectError: true,
 		},
 		{
-			name:        "call-grpc-empty-service",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].GRPC.Service",
+			name:   "call-grpc-empty-service",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].GRPC.Service, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
-			name:        "call-grpc-empty-method",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.Calls[0].GRPC.Method",
+			name:   "call-grpc-empty-method",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0].GRPC.Method, " +
+				"validation: rule constraint violated, " +
+				"rule.name: min, rule.param.name: length, rule.param.value: 1",
 			expectError: true,
 		},
 		{
@@ -235,8 +316,9 @@ func TestValidateTest(t *testing.T) {
 		},
 		{
 			name: "duplicate-tag",
-			stderr: "invalid spec, spec.kind: test\ntest tags must be unique, " +
-				"test.tag: tag",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Tags[1], " +
+				"validation: test tags must be unique, test.tag: tag",
 			expectError: true,
 		},
 		{
@@ -294,9 +376,15 @@ func TestValidateTest(t *testing.T) {
 			expectError: false,
 		},
 		{
-			name:        "grpc-expect-invalid-status",
-			stdout:      "",
-			stderr:      "invalid test spec, fields: Spec.Expect.GRPC.Status",
+			name:   "grpc-expect-invalid-status",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.GRPC.Status, " +
+				"validation: rule constraint violated, " +
+				"rule.name: oneof, rule.param.name: allowed, " +
+				"rule.param.value: OK,Canceled,Unknown,InvalidArgument,DeadlineExceeded,NotFound," +
+				"AlreadyExists,PermissionDenied,ResourceExhausted,FailedPrecondition,Aborted," +
+				"OutOfRange,Unimplemented,Internal,Unavailable,DataLoss,Unauthenticated",
 			expectError: true,
 		},
 		{
@@ -346,6 +434,78 @@ func TestValidateTest(t *testing.T) {
 			stdout:      "Test spec is valid",
 			stderr:      "",
 			expectError: false,
+		},
+		{
+			name:   "http-request-both-bodies",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP, " +
+				"validation: HTTP request cannot have both body and body_json set",
+			expectError: true,
+		},
+		{
+			name:   "http-expect-both-bodies",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.HTTP, " +
+				"validation: HTTP response pattern cannot have both body and body_json set",
+			expectError: true,
+		},
+		{
+			name:   "http-call-both-bodies",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0], " +
+				"validation: HTTP request pattern cannot have both body and body_json set",
+			expectError: true,
+		},
+		{
+			name:   "http-call-invalid-path",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Expect.Calls[0], " +
+				"validation: invalid HTTP request path",
+			expectError: true,
+		},
+		{
+			name:   "http-request-url-with-userinfo",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.URL, " +
+				"validation: target URL must not contain user info",
+			expectError: true,
+		},
+		{
+			name:   "http-request-url-with-query",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.URL, " +
+				"validation: target URL must not contain query parameters or fragment",
+			expectError: true,
+		},
+		{
+			name:   "http-request-url-invalid-port",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.HTTP.URL, " +
+				"validation: target URL port must be an integer between 1 and 65535",
+			expectError: true,
+		},
+		{
+			name:   "grpc-request-invalid-port",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.GRPC.Target, " +
+				"validation: network address port must be an integer between 1 and 65535",
+			expectError: true,
+		},
+		{
+			name:   "grpc-request-empty-host",
+			stdout: "",
+			stderr: "invalid spec, spec.kind: test, " +
+				"fields: Spec.Request.GRPC.Target, " +
+				"validation: network address host must not be empty",
+			expectError: true,
 		},
 	}
 

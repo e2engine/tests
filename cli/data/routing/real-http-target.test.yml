@@ -1,0 +1,17 @@
+kind: Test
+version: 1.0.0
+name: real-http-target
+description: real-http-target service is called
+spec:
+  request:
+    http:
+      method: GET
+      url: http://gateway-host:8083/ok
+  expect:
+    http:
+      status_code: 200
+    calls:
+      - service_id: gateway
+        http:
+          method: GET
+          path: /ok

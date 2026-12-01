@@ -172,6 +172,7 @@ func TestTransportKind(t *testing.T) {
 				t.Setenv("E2ENGINE_LOGGER_SINKS_0_LEVEL", "-4") // TODO: "debug" string should be acceptable
 				t.Setenv("E2ENGINE_LOGGER_SINKS_0_PATH", path.Join(tempDir, "e2engine.log"))
 				t.Setenv("E2ENGINE_LOGGER_SINKS_0_FORMAT", "text")
+				t.Setenv("E2ENGINE_LOGGER_SINKS_0_TIMESTAMP_FORMAT", "rfc3339nano")
 				t.Setenv("E2ENGINE_LOGGER_SINKS_0_QUEUE_SIZE", "100")
 				t.Setenv("E2ENGINE_LOGGER_SINKS_0_BUFFER_SIZE", "1024")
 				t.Setenv("E2ENGINE_LOGGER_SINKS_0_FLUSH_INTERVAL", "10ms")
@@ -344,19 +345,25 @@ func readRunnerPid(t *testing.T, logPath string) (int, bool) {
 			continue
 		}
 
-		const prefix = `pid="`
+		const prefix = `pid=`
 		start := strings.Index(line, prefix)
 		if start == -1 {
 			continue
 		}
 		start += len(prefix)
 
-		end := strings.IndexByte(line[start:], '"')
+		value := strings.TrimPrefix(line[start:], `"`)
+		end := strings.IndexFunc(value, func(r rune) bool {
+			return r < '0' || r > '9'
+		})
 		if end == -1 {
+			end = len(value)
+		}
+		if end == 0 {
 			continue
 		}
 
-		pid, err := strconv.Atoi(line[start : start+end])
+		pid, err := strconv.Atoi(value[:end])
 		if err != nil {
 			t.Fatalf("Failed to parse runner PID: %v", err)
 		}
@@ -369,6 +376,27 @@ func readRunnerPid(t *testing.T, logPath string) (int, bool) {
 	}
 
 	return 0, false
+}
+
+func TestReadRunnerPid(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		line string
+	}{
+		{name: "numeric field", line: `2026-11-17 DEBUG Started internal-runner, pid=1234`},
+		{name: "quoted field", line: `2026-11-17 DEBUG Started internal-runner, pid="1234"`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			logPath := path.Join(t.TempDir(), "e2engine.log")
+			if err := os.WriteFile(logPath, []byte(test.line+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			pid, ok := readRunnerPid(t, logPath)
+			if !ok || pid != 1234 {
+				t.Fatalf("readRunnerPid() = (%d, %t), want (1234, true)", pid, ok)
+			}
+		})
+	}
 }
 
 func TestDirectTransportWaitsForExecution(t *testing.T) {

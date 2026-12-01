@@ -1,0 +1,19 @@
+kind: Environment
+version: 1.0.0
+name: valid-mocked-http
+
+spec:
+  services:
+    - id: service
+      kind: http
+      mode: mocked
+      e2engine_port: 8080
+      fixtures:
+        - when:
+            http:
+              method: GET
+              path: /health
+          then:
+            http:
+              status_code: 200
+              body: OK

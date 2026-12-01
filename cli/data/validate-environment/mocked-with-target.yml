@@ -7,8 +7,8 @@ spec:
     - id: service
       kind: http
       mode: mocked
-      address: 127.0.0.1:8081
-      http_target: http://127.0.0.1:9001
+      e2engine_port: 8081
+      target: http://127.0.0.1:9001
 
       fixtures:
         - when:

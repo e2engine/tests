@@ -4,9 +4,9 @@ End-to-end test suite for E2Engine.
 
 Part of [E2Engine](https://e2engine.dev), an open-source platform for declarative end-to-end testing.
 
-This repository verifies E2Engine through its public interfaces using the CLI, Docker, real and mocked HTTP/gRPC services, direct and socket transports, persistence, and asynchronous execution flows.
+This repository verifies E2Engine through its public interfaces using the CLI, MCP, Docker, real and mocked HTTP/gRPC services, direct and socket transports, persistence, and asynchronous execution flows.
 
-The CLI, Docker images, and helper service binaries required by the tests are built locally by the Makefile before the corresponding test suites run.
+Candidate CLI and MCP binaries and the CLI Docker image are built in their owning repositories. This Makefile builds the test helper services and consumes the candidate artifacts.
 
 ## Coverage
 
@@ -23,6 +23,8 @@ The CLI, Docker images, and helper service binaries required by the tests are bu
 | Real-to-mocked dependencies | Real HTTP/gRPC services calling mocked dependencies with captured calls |
 | Call expectations | Required calls, expected call counts, unmatched call parameters, and missing expected dependencies |
 | Execution results | Passed, failed, and error terminal states with persisted execution summaries |
+| Telemetry | CLI opt-out, installation registration and reuse, authenticated events, outcome mapping, and best-effort failures against a standalone HTTP mock; Docker registration and authenticated event reuse against the mock container |
+| MCP | All environment, test, and test-suite tools over stdio: successful operations and application errors, persistence across process restarts, and telemetry behavior |
 | Runner lifecycle | Direct execution waits for completion; socket executions run asynchronously and sequentially |
 | Docker | CLI execution in containers, mounted configuration and persistent data, mocked HTTP/gRPC execution, and communication with real services over a Docker network |
 
@@ -32,40 +34,53 @@ The E2E suite focuses on behavior across component boundaries. Exhaustive field-
 
 ```text
 cli/          CLI E2E tests, harness, test data, and generated CLI binary
+mcp/          MCP E2E tests, stdio harness, and generated MCP binary
 docker/       Docker E2E tests, harness, configuration, and test data
-services/     Helper HTTP/gRPC services, generated service binaries, and reusable service Dockerfile
+services/     Helper HTTP/gRPC services, the telemetry HTTP mock, generated service binaries, and the reusable service Dockerfile
 util/         Shared E2E comparison and test utilities
 ```
 
-Generated binaries are written to cli/bin/ and services/bin/ and are not committed. Docker tests use locally built E2Engine and helper service images.
+Candidate binaries are placed in cli/bin/ and mcp/bin/; test helper binaries are written to services/bin/. None is committed. Docker tests use the prebuilt E2Engine image and locally built helper service images.
 
 ## Development
 
-Run the CLI E2E test suite:
+Build the candidate CLI binary in the CLI checkout, then run the CLI suite:
 
 ```bash
-make test-cli
+make -C ../cli build-cli-e2e E2E_CLI_PATH="$(pwd)/cli/bin/cli"
+make test-cli-prebuilt
 ```
 
-Run the Docker E2E test suite:
+Build the candidate Docker image from the same CLI checkout, then run the Docker suite:
 
 ```bash
-make test-docker
+make -C ../cli build-image-e2e
+make test-docker-prebuilt
 ```
 
-Run the linter:
+The image target creates `e2engine:local` with the telemetry mock address
+`http://telemetry-http:9000`. Docker tests build their own helper service images.
+
+Build the candidate MCP binary in the MCP checkout, then run the MCP suite:
 
 ```bash
-make lint
+make -C ../mcp build-e2e E2E_MCP_PATH="$(pwd)/mcp/bin/mcp"
+make test-mcp-prebuilt
 ```
 
-Run the complete verification suite:
+MCP builds with local module replacements need the corresponding sibling
+checkouts. The MCP suite uses a standalone telemetry HTTP mock and a temporary
+user profile; it does not contact production service.
+
+Run all three suites and the linter after building the candidate artifacts:
 
 ```bash
 make verify
 ```
 
-The test targets build the binaries and Docker images required by their respective suites before running the tests.
+`make build` builds only the test repository's helper binaries and images.
+The prebuilt test targets build their own helper prerequisites and check that
+the supplied CLI/MCP binaries or CLI image exist.
 
 ## Stable branch
 
@@ -76,18 +91,22 @@ Downstream CI, such as the CLI build, should use `stable` rather than `main`. Th
 Changes are promoted in the following order:
 
 1. Update dependencies and tests on `main`.
-2. Run the complete test repository CI and ensure it passes.
+2. Build candidate CLI and MCP binaries and the CLI image locally, then run
+   `make verify`. Ensure the tests repository lint CI passes.
 3. Promote `main` to `stable`:
 
 ```bash
 git switch main
 git pull --ff-only
 
-# after main CI is green
+# after local E2E verification and main lint CI are green
 git push origin main:stable
 ```
 
-The `stable` branch must always point to a commit from main that has already passed CI; promotion should only fast-forward the branch and must not create new commits.
+The `stable` branch must always point to a commit from main that has passed
+lint CI and local E2E verification. Promotion should only fast-forward the
+branch and must not create new commits. CLI and MCP CI build their own
+candidate artifacts and run the corresponding prebuilt suites from `stable`.
 
 4. Update downstream repositories that depend on the new versions.
 
@@ -105,17 +124,11 @@ tests/stable
 downstream repository update
 ```
 
-## E2Engine
+## Links
 
-This repository is part of E2Engine.
-
-- [core](https://github.com/e2engine/core) — core domain model, execution logic, and public APIs
-- [repository](https://github.com/e2engine/repository) — persistence implementations
-- [runner-local](https://github.com/e2engine/runner-local) — local test execution
-- [cli](https://github.com/e2engine/cli) — command-line interface
-- [tests](https://github.com/e2engine/tests) — end-to-end tests for E2Engine
-- [demo](https://github.com/e2engine/demo) — executable demonstration system and E2Engine usage examples
-- [instrumentation-go](https://github.com/e2engine/instrumentation-go) — Go instrumentation library for E2Engine
+- [E2Engine website](https://e2engine.dev)
+- [E2Engine documentation](https://e2engine.dev/docs)
+- [E2Engine on GitHub](https://github.com/e2engine)
 
 ## License
 

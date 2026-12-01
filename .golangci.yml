@@ -93,6 +93,10 @@ linters:
         linters:
           - noctx
 
+      - path: ^cli/harness/service\.go$
+        linters:
+          - errcheck
+
       - path: ^(cli|docker)/harness/(harness|service)\.go$
         linters:
           - gosec

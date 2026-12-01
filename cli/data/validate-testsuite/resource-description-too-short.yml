@@ -1,0 +1,9 @@
+kind: TestSuite
+version: 1.0.0
+name: resource-description-too-short
+description: ab
+
+spec:
+  selectors:
+    tags:
+      - smoke

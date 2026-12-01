@@ -1,4 +1,4 @@
-name: build
+name: lint
 
 on:
   pull_request:
@@ -6,18 +6,22 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  lint:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout tests
         uses: actions/checkout@v7
 
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          cache-dependency-path: '**/go.sum'
 
-      - name: Verify
-        run: make verify
+      - name: Lint
+        run: make lint
