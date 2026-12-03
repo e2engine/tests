@@ -20,6 +20,7 @@ type Harness struct {
 	dataDir          string
 	dataVolume       string
 	network          string
+	hostname         string
 	telemetryEnabled bool
 }
 
@@ -30,6 +31,13 @@ type Option func(*Harness)
 func WithTelemetryEnabled() Option {
 	return func(h *Harness) {
 		h.telemetryEnabled = true
+	}
+}
+
+// WithHostname sets the hostname of each E2Engine container.
+func WithHostname(hostname string) Option {
+	return func(h *Harness) {
+		h.hostname = hostname
 	}
 }
 
@@ -194,7 +202,11 @@ func (h *Harness) commandArgs(commandArgs ...string) []string {
 		disabled = "0"
 		args = append(args, "-e", "XDG_CONFIG_HOME=/testdata/config")
 	}
-	args = append(args, "-e", "E2ENGINE_TELEMETRY_DISABLED="+disabled, "e2engine:local")
+	args = append(args, "-e", "E2ENGINE_TELEMETRY_DISABLED="+disabled)
+	if h.hostname != "" {
+		args = append(args, "--hostname", h.hostname)
+	}
+	args = append(args, "e2engine:local")
 	args = append(args, commandArgs...)
 	return args
 }
@@ -277,10 +289,10 @@ func (h *Harness) GetTestSuiteExecution(ctx context.Context, ref string) model.T
 	return get[model.TestSuiteExecution](ctx, h, ref, "testsuiteexecution")
 }
 
-func (h *Harness) RunTest(ctx context.Context, testRef, envRef string) string {
+func (h *Harness) RunTest(ctx context.Context, testRef, envRef string, args ...string) string {
 	h.t.Helper()
 
-	return run(ctx, h, "test", testRef, envRef)
+	return run(ctx, h, "test", testRef, envRef, args...)
 }
 
 func (h *Harness) RunTestSuite(ctx context.Context, tsRef, envRef string) string {
@@ -420,16 +432,11 @@ func get[T any](ctx context.Context, h *Harness, ref, kind string) T {
 	return result
 }
 
-func run(ctx context.Context, h *Harness, kind, testRef, envRef string) string {
+func run(ctx context.Context, h *Harness, kind, testRef, envRef string, args ...string) string {
 	h.t.Helper()
 
-	stdout, stderr, err := h.RunCommand(
-		ctx,
-		"run",
-		kind,
-		testRef,
-		envRef,
-	)
+	commandArgs := append([]string{"run", kind, testRef, envRef}, args...)
+	stdout, stderr, err := h.RunCommand(ctx, commandArgs...)
 	if err != nil {
 		h.t.Fatalf("Unexpected RunCommand error: %v, stderr: %s", err, stderr)
 	}
