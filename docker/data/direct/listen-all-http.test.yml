@@ -1,0 +1,17 @@
+kind: Test
+version: 1.0.0
+name: listen-all-http
+description: mocked service is reachable through the container network interface
+spec:
+  request:
+    http:
+      method: GET
+      url: http://e2engine:8083/healthz
+  expect:
+    http:
+      status_code: 200
+    calls:
+      - service_id: direct-mocked-http
+        http:
+          method: GET
+          path: /healthz
